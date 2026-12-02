@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Log in – Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px; margin:40px auto; padding:32px 28px; border-radius:18px; box-shadow:0 10px 30px -4px rgba(16,29,58,0.08); background:#fff; border:1px solid #e2e8f0;">
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.6rem; margin-bottom:6px; color:#0f172a;">Welcome Back</h2>
+    <p class="muted" style="font-size:0.88rem; margin:0;">Log in to your Beyond Destination account</p>
+  </div>
+
+  <form method="post" style="display:flex; flex-direction:column; gap:16px;">
+    {% csrf_token %}
+    {% if form.errors %}
+      <p class="msg error" style="margin:0; font-size:0.86rem;">Wrong username or password. Please check both and try again.</p>
+    {% endif %}
+    <div class="field" style="display:flex; flex-direction:column; gap:6px;">
+      <label for="id_username" style="font-weight:600; font-size:0.86rem; color:#334155;">Username</label>
+      {{ form.username }}
+    </div>
+    <div class="field" style="display:flex; flex-direction:column; gap:6px;">
+      <label for="id_password" style="font-weight:600; font-size:0.86rem; color:#334155;">Password</label>
+      {{ form.password }}
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn" style="background:linear-gradient(135deg, #168fe5, #0284c7); color:#fff; font-weight:700; padding:12px; border-radius:10px; font-size:1rem; border:none; cursor:pointer; margin-top:8px;">
+      Log in
+    </button>
+  </form>
+
+  <div style="margin-top:24px; padding-top:16px; border-top:1px solid #f1f5f9; text-align:center;">
+    <p class="small" style="margin:0 0 12px 0; color:#334155; font-size:0.88rem;">
+      New traveller? <a href="{% url 'register' %}" style="color:#0284c7; font-weight:700;">Sign up as a Traveller</a>
+    </p>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; text-align:left;">
+      <p class="small" style="margin:0; color:#64748b; font-size:0.78rem; line-height:1.4;">
+        🧭 <strong>Travel Guides:</strong> Guide accounts are certified and provisioned exclusively by the agency administrator.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

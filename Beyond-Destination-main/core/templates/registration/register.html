@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Create Traveller Account – Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px; margin:40px auto; padding:32px 28px; border-radius:18px; box-shadow:0 10px 30px -4px rgba(16,29,58,0.08); background:#fff; border:1px solid #e2e8f0;">
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.6rem; margin-bottom:6px; color:#0f172a;">Create Traveller Account</h2>
+    <p class="muted" style="font-size:0.88rem; margin:0; line-height:1.45;">
+      Sign up as a traveller to plan Kerala trips, book packages, chat with certified local travel guides, and connect with travel buddies.
+    </p>
+  </div>
+
+  <form method="post" style="display:flex; flex-direction:column; gap:16px;">
+    {% csrf_token %}
+    {% for f in form %}
+      <div class="field" style="display:flex; flex-direction:column; gap:6px;">
+        <label for="{{ f.id_for_label }}" style="font-weight:600; font-size:0.86rem; color:#334155;">{{ f.label }}</label>
+        {{ f }}
+        {{ f.errors }}
+        {% if f.help_text %}
+          <span class="help muted" style="font-size:0.75rem; line-height:1.35;">{{ f.help_text|safe }}</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn" style="background:linear-gradient(135deg, #168fe5, #0284c7); color:#fff; font-weight:700; padding:12px; border-radius:10px; font-size:1rem; border:none; cursor:pointer; margin-top:8px;">
+      Sign up as Traveller
+    </button>
+  </form>
+
+  <div style="margin-top:24px; padding-top:16px; border-top:1px solid #f1f5f9; text-align:center;">
+    <p class="small muted" style="margin:0 0 10px 0;">
+      Already have an account? <a href="{% url 'login' %}" style="color:#0284c7; font-weight:600;">Log in here</a>
+    </p>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; text-align:left;">
+      <p class="small" style="margin:0; color:#475569; font-size:0.78rem; line-height:1.4;">
+        🧭 <strong>Are you a certified Travel Guide?</strong> Travel guide accounts cannot be self-registered and are certified and provisioned exclusively by the agency administrator.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

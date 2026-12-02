@@ -1,0 +1,95 @@
+{% extends "manage/base.html" %}
+{% load tm_extras %}
+
+{% block admin %}
+<div class="page-head" style="margin-bottom:20px;">
+  <a href="{% url 'admin_customers' %}" class="small muted" style="display:inline-flex; align-items:center; gap:4px; margin-bottom:8px;">
+    ← Back to Customers
+  </a>
+  <h2>Create Traveller Account</h2>
+  <p>Provision a new traveller account. As an administrator, you configure their initial login credentials and travel preferences.</p>
+</div>
+
+<form class="card form-card" method="post" style="max-width:680px; padding:32px; border-radius:14px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.04);">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="msg error" style="margin-bottom:20px;">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <h3 style="margin:0 0 16px 0; font-size:1.1rem; color:#0f172a; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+    1. Account Credentials & Personal Details
+  </h3>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Username *</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+    <div class="field">
+      <label for="{{ form.email.id_for_label }}">Email Address *</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div class="field">
+      <label for="{{ form.first_name.id_for_label }}">First Name</label>
+      {{ form.first_name }}
+      {{ form.first_name.errors }}
+    </div>
+    <div class="field">
+      <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+      {{ form.last_name }}
+      {{ form.last_name.errors }}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Initial Password *</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+      <span class="help muted small">Minimum 6 characters.</span>
+    </div>
+    <div class="field">
+      <label for="{{ form.phone.id_for_label }}">Contact Phone</label>
+      {{ form.phone }}
+      {{ form.phone.errors }}
+      <span class="help muted small">Private contact for booking support.</span>
+    </div>
+  </div>
+
+  <h3 style="margin:0 0 16px 0; font-size:1.1rem; color:#0f172a; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+    2. Travel Preferences & Matching Attributes
+  </h3>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div class="field">
+      <label for="{{ form.travel_style.id_for_label }}">Travel Style</label>
+      {{ form.travel_style }}
+      {{ form.travel_style.errors }}
+    </div>
+    <div class="field">
+      <label for="{{ form.budget_level.id_for_label }}">Budget Level</label>
+      {{ form.budget_level }}
+      {{ form.budget_level.errors }}
+    </div>
+  </div>
+
+  <div class="field" style="margin-bottom:24px;">
+    <label for="{{ form.interests.id_for_label }}">Travel Interests</label>
+    {{ form.interests }}
+    {{ form.interests.errors }}
+    <span class="help muted small">Comma-separated, e.g. waterfalls, trekking, boating, photography, tea estates.</span>
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:center;">
+    <button type="submit" class="btn" style="background:#0284c7; color:#fff; padding:12px 24px; font-weight:600;">
+      Create Traveller Account
+    </button>
+    <a href="{% url 'admin_customers' %}" class="btn ghost small">Cancel</a>
+  </div>
+</form>
+{% endblock %}

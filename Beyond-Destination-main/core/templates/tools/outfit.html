@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% load static tm_extras %}
+{% block content %}
+<div class="page-head">
+  <h2>👕 AI What to Wear</h2>
+  <p>AI-powered climate analysis recommending realistic outfits, footwear, and accessories tailored to your destination and month.</p>
+</div>
+
+<!-- Controls Form (Functionality preserved) -->
+<form class="card inline mb" method="get" id="outfitForm" onsubmit="handleOutfitSubmit(event)">
+  <div>
+    <label for="dest">Destination</label>
+    <select id="dest" name="dest" onchange="handleSelectChange()">
+      {% for d in dests %}
+      <option value="{{ d.pk }}" data-name="{{ d.name }}" {% if dest.pk == d.pk %}selected{% endif %}>{{ d.name }} ({{ d.district }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="month">Travel Month</label>
+    <select id="month" name="month" onchange="handleSelectChange()">
+      {% for n, m in months %}
+      <option value="{{ n }}" data-name="{{ m }}" {% if n == month %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:0 0 auto">
+    <button class="btn" type="submit" id="btnSuggest">
+      <span>✨ Suggest Outfits</span>
+    </button>
+  </div>
+</form>
+
+<!-- AI Loading Indicator -->
+<div id="aiLoadingIndicator" class="card mb" style="display:none; background:linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%); border:1.5px solid #38bdf8; border-radius:16px; padding:24px; text-align:center;">
+  <div class="row" style="justify-content:center; align-items:center; gap:12px; margin-bottom:8px;">
+    <div class="ai-pulse-dot" style="width:14px; height:14px; border-radius:50%; background:#0284c7; animation:pulseDot 1.2s infinite ease-in-out;"></div>
+    <b style="font-size:1.15rem; color:#0369a1;" id="loadingText">Gemini AI is analyzing climate and generating personalized outfits...</b>
+  </div>
+  <p class="small muted" style="margin:0;">Evaluating historical temperatures, seasonal humidity, local terrain, and cultural dressing guidelines.</p>
+</div>
+
+<!-- Dynamic Results Area -->
+<div id="outfitsResultArea">
+  {% if data %}
+  <!-- Climate & Season Overview Card -->
+  <div class="card mb" style="border-left:5px solid #0284c7; background:#ffffff; box-shadow:var(--shadow-sm); border-radius:14px;">
+    <div class="row sp" style="flex-wrap:wrap; gap:12px; align-items:center;">
+      <div>
+        <div class="row" style="gap:8px; align-items:center; margin-bottom:4px;">
+          <h3 style="margin:0; color:#0f172a;">
+            {{ data.dest_name }} in {{ data.month_name }}
+          </h3>
+          {% if data.source == 'gemini' %}
+          <span class="tag small" style="background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; font-weight:700;">
+            ✨ AI-Powered by Google Gemini
+          </span>
+          {% else %}
+          <span class="tag small" style="background:#f8fafc; color:#0284c7; border:1px solid #bae6fd; font-weight:600;">
+            🤖 AI Climate Analysis
+          </span>
+          {% endif %}
+        </div>
+        <p class="muted" style="margin:4px 0 0; font-size:0.95rem; line-height:1.45;">
+          {{ data.climate_summary }}
+        </p>
+      </div>
+      <div class="row" style="gap:8px; flex-shrink:0;">
+        <span class="tag gold" style="font-weight:700;">{{ data.season }}</span>
+        <span class="tag" style="background:#f0fdfa; color:#0f766e; border:1px solid #ccfbf1; font-weight:700;">🌡️ {{ data.temp }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Outfits Cards Grid -->
+  <h3 class="mt" style="margin-bottom:6px; color:#071a30; font-size:1.3rem;">👗 AI-Recommended Outfits & Footwear</h3>
+  <p class="muted small mb">Realistic outfit combinations, footwear, and accessories tailored for {{ data.dest_name }} in {{ data.month_name }}:</p>
+
+  <div class="grid g3 mb" id="outfitsGrid">
+    {% for o in data.outfits %}
+    <div class="card outfit-card" style="display:flex; flex-direction:column; justify-content:space-between; border-radius:16px; box-shadow:var(--shadow-sm); border:1px solid #e2e8f0; padding:16px; background:#ffffff; transition:transform 0.2s ease, box-shadow 0.2s ease;">
+      <div>
+        <!-- Real-Life Outfit Photograph -->
+        <div style="height:220px; width:100%; border-radius:12px; overflow:hidden; margin-bottom:14px; background:#f1f5f9; position:relative; box-shadow:inset 0 0 10px rgba(0,0,0,0.05);">
+          <img
+            src="{{ o.img }}"
+            alt="{{ o.name }}"
+            style="width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s ease;"
+            loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80';"
+          >
+          <span class="tag small" style="position:absolute; top:10px; right:10px; background:rgba(7,26,48,0.85); color:#ffffff; backdrop-filter:blur(4px); font-size:0.75rem; border:none;">
+            {{ o.category|default:'Recommended' }}
+          </span>
+        </div>
+
+        <h4 style="margin:2px 0 6px; color:#0f172a; font-size:1.1rem; line-height:1.35;">{{ o.name }}</h4>
+        <p class="small muted" style="margin-bottom:14px; line-height:1.45; color:#475569;">{{ o.description }}</p>
+
+        <div style="display:flex; flex-direction:column; gap:9px; font-size:0.88rem; border-top:1px solid #f1f5f9; padding-top:12px;">
+          <div>
+            <b style="color:#0284c7; display:flex; align-items:center; gap:4px;">
+              <span>👞</span> Suitable Footwear:
+            </b>
+            <span style="color:#334155; display:block; margin-top:2px;">{{ o.footwear }}</span>
+          </div>
+          <div>
+            <b style="color:#0d9488; display:flex; align-items:center; gap:4px;">
+              <span>🎒</span> Recommended Accessories:
+            </b>
+            <span style="color:#334155; display:block; margin-top:2px;">{{ o.accessories }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Packing Tip & Cultural Guidelines -->
+  <div class="card mt" style="background:#f8fafc; border-left:4px solid #0d9488; border-radius:12px; margin-top:24px;">
+    <div class="row" style="gap:12px; align-items:flex-start;">
+      <span style="font-size:1.5rem;">💡</span>
+      <div>
+        <b style="color:#0f766e;">AI Travel & Packing Advice:</b>
+        <p class="small muted" style="margin:4px 0 0; line-height:1.45;">
+          {{ data.packing_tip }}
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+@keyframes pulseDot {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+.outfit-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.12) !important;
+  border-color: #bae6fd !important;
+}
+.outfit-card:hover img {
+  transform: scale(1.03);
+}
+</style>
+
+<script>
+function handleSelectChange() {
+  handleOutfitSubmit();
+}
+
+async function handleOutfitSubmit(e) {
+  if (e) e.preventDefault();
+
+  const destSelect = document.getElementById('dest');
+  const monthSelect = document.getElementById('month');
+  const destId = destSelect.value;
+  const month = monthSelect.value;
+  const destName = destSelect.options[destSelect.selectedIndex].text.split('(')[0].trim();
+  const monthName = monthSelect.options[monthSelect.selectedIndex].text.trim();
+
+  const btn = document.getElementById('btnSuggest');
+  const loader = document.getElementById('aiLoadingIndicator');
+  const loadingText = document.getElementById('loadingText');
+  const resultsArea = document.getElementById('outfitsResultArea');
+
+  if (loadingText) {
+    loadingText.textContent = `Gemini AI is analyzing climate & generating personalized outfits for ${destName} in ${monthName}...`;
+  }
+  loader.style.display = 'block';
+  btn.disabled = true;
+
+  try {
+    const url = `?dest=${encodeURIComponent(destId)}&month=${encodeURIComponent(month)}&format=json`;
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      headers: { 'x-requested-with': 'XMLHttpRequest' }
+    });
+    const result = await response.json();
+
+    if (result.ok && result.data) {
+      renderAIOutfits(result.data);
+    } else {
+      document.getElementById('outfitForm').submit();
+    }
+  } catch (err) {
+    document.getElementById('outfitForm').submit();
+  } finally {
+    loader.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+function renderAIOutfits(data) {
+  const area = document.getElementById('outfitsResultArea');
+  if (!data || !data.outfits) return;
+
+  const aiBadge = data.source === 'gemini'
+    ? `<span class="tag small" style="background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; font-weight:700;">✨ AI-Powered by Google Gemini</span>`
+    : `<span class="tag small" style="background:#f8fafc; color:#0284c7; border:1px solid #bae6fd; font-weight:600;">🤖 AI Climate Analysis</span>`;
+
+  let cardsHtml = '';
+  data.outfits.forEach(o => {
+    const imgUrl = o.img;
+    cardsHtml += `
+      <div class="card outfit-card" style="display:flex; flex-direction:column; justify-content:space-between; border-radius:16px; box-shadow:var(--shadow-sm); border:1px solid #e2e8f0; padding:16px; background:#ffffff; transition:transform 0.2s ease, box-shadow 0.2s ease;">
+        <div>
+          <div style="height:220px; width:100%; border-radius:12px; overflow:hidden; margin-bottom:14px; background:#f1f5f9; position:relative; box-shadow:inset 0 0 10px rgba(0,0,0,0.05);">
+            <img src="${imgUrl}" alt="${escapeHtml(o.name)}" style="width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s ease;" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80';">
+            <span class="tag small" style="position:absolute; top:10px; right:10px; background:rgba(7,26,48,0.85); color:#ffffff; backdrop-filter:blur(4px); font-size:0.75rem; border:none;">
+              ${escapeHtml(o.category || 'Recommended')}
+            </span>
+          </div>
+          <h4 style="margin:2px 0 6px; color:#0f172a; font-size:1.1rem; line-height:1.35;">${escapeHtml(o.name)}</h4>
+          <p class="small muted" style="margin-bottom:14px; line-height:1.45; color:#475569;">${escapeHtml(o.description)}</p>
+
+          <div style="display:flex; flex-direction:column; gap:9px; font-size:0.88rem; border-top:1px solid #f1f5f9; padding-top:12px;">
+            <div>
+              <b style="color:#0284c7; display:flex; align-items:center; gap:4px;">
+                <span>👞</span> Suitable Footwear:
+              </b>
+              <span style="color:#334155; display:block; margin-top:2px;">${escapeHtml(o.footwear)}</span>
+            </div>
+            <div>
+              <b style="color:#0d9488; display:flex; align-items:center; gap:4px;">
+                <span>🎒</span> Recommended Accessories:
+              </b>
+              <span style="color:#334155; display:block; margin-top:2px;">${escapeHtml(o.accessories)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  area.innerHTML = `
+    <div class="card mb" style="border-left:5px solid #0284c7; background:#ffffff; box-shadow:var(--shadow-sm); border-radius:14px;">
+      <div class="row sp" style="flex-wrap:wrap; gap:12px; align-items:center;">
+        <div>
+          <div class="row" style="gap:8px; align-items:center; margin-bottom:4px;">
+            <h3 style="margin:0; color:#0f172a;">
+              ${escapeHtml(data.dest_name)} in ${escapeHtml(data.month_name)}
+            </h3>
+            ${aiBadge}
+          </div>
+          <p class="muted" style="margin:4px 0 0; font-size:0.95rem; line-height:1.45;">
+            ${escapeHtml(data.climate_summary)}
+          </p>
+        </div>
+        <div class="row" style="gap:8px; flex-shrink:0;">
+          <span class="tag gold" style="font-weight:700;">${escapeHtml(data.season)}</span>
+          <span class="tag" style="background:#f0fdfa; color:#0f766e; border:1px solid #ccfbf1; font-weight:700;">🌡️ ${escapeHtml(data.temp)}</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="mt" style="margin-bottom:6px; color:#071a30; font-size:1.3rem;">👗 AI-Recommended Outfits & Footwear</h3>
+    <p class="muted small mb">Realistic outfit combinations, footwear, and accessories tailored for ${escapeHtml(data.dest_name)} in ${escapeHtml(data.month_name)}:</p>
+
+    <div class="grid g3 mb" id="outfitsGrid">
+      ${cardsHtml}
+    </div>
+
+    <div class="card mt" style="background:#f8fafc; border-left:4px solid #0d9488; border-radius:12px; margin-top:24px;">
+      <div class="row" style="gap:12px; align-items:flex-start;">
+        <span style="font-size:1.5rem;">💡</span>
+        <div>
+          <b style="color:#0f766e;">AI Travel & Packing Advice:</b>
+          <p class="small muted" style="margin:4px 0 0; line-height:1.45;">
+            ${escapeHtml(data.packing_tip)}
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+</script>
+{% endblock %}

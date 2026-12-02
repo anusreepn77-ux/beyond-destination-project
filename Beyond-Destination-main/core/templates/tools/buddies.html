@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}Matched Travel Buddies · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+  <div>
+    <h2>🤝 Matched Travel Buddies</h2>
+    <p>Find travellers with matching preferences, styles, and overlapping Kerala itineraries.</p>
+  </div>
+  <a href="{% url 'messages_inbox' %}" class="btn ghost small" style="border:1px solid #cbd5e1; display:inline-flex; align-items:center; gap:6px;">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    All Messages & Inbox
+  </a>
+</div>
+
+<!-- Privacy Protection Banner -->
+<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px 18px; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
+  <span style="font-size:1.3rem;">🔒</span>
+  <div style="font-size:0.9rem; color:#166534;">
+    <strong>In-App Privacy Guarantee:</strong> Phone numbers and private contacts are protected and never shown. You can safely communicate and plan trips directly through this application's built-in chat.
+  </div>
+</div>
+
+{% if not me.interests and not me.preferred_categories.exists %}
+  <div class="alert warn" style="margin-bottom:24px;">
+    Add your interests and preferred categories in <a href="{% url 'profile' %}">your travel preferences</a> to discover more accurate buddy matches!
+  </div>
+{% endif %}
+
+<div class="grid g3">
+  {% for m in matches %}
+    <div class="card" style="padding:22px; border-radius:14px; border:1px solid #e2e8f0; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div>
+        <!-- User Header -->
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <div style="width:48px; height:48px; border-radius:50%; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700;">
+            {{ m.user.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <h3 style="margin:0 0 2px 0; font-size:1.15rem; color:#0f172a;">{{ m.user.username }}</h3>
+            <span class="small muted">{{ m.travel_style }} traveller · {{ m.budget_level }}</span>
+          </div>
+        </div>
+
+        <!-- Match % Progress Bar -->
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:0.85rem;">
+            <span class="small muted">Compatibility Match</span>
+            <strong style="color:#0284c7;">{{ m.pct }}%</strong>
+          </div>
+          <div class="bar gold" style="height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+            <i style="width:{{ m.pct }}%; display:block; height:100%; background:linear-gradient(90deg, #38bdf8, #0284c7); border-radius:4px;"></i>
+          </div>
+        </div>
+
+        <!-- Shared Interests -->
+        {% if m.common %}
+          <div style="margin-bottom:14px;">
+            <span class="small muted" style="display:block; margin-bottom:6px; font-size:0.75rem; text-transform:uppercase;">Shared Travel Interests:</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              {% for tag in m.common %}
+                <span class="tag" style="background:#f1f5f9; color:#334155; font-size:0.75rem; padding:3px 8px; border-radius:6px;">
+                  {{ tag }}
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Overlapping Trip (if any) -->
+        {% if m.trip %}
+          <div style="background:#eff6ff; border-radius:8px; padding:10px 12px; margin-bottom:16px; font-size:0.85rem; color:#1e40af;">
+            ✈️ Also travelling to <strong>{{ m.trip.destination.name }}</strong> on {{ m.trip.start_date|date:"M d, Y" }}.
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Action Button: Chat In App -->
+      <div style="border-top:1px solid #f1f5f9; padding-top:14px; margin-top:12px;">
+        <a href="{% url 'buddy_chat' m.user.username %}" class="btn" style="width:100%; justify-content:center; display:inline-flex; align-items:center; gap:8px; background:#0284c7; color:#fff;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          Chat with {{ m.user.username }}
+        </a>
+      </div>
+    </div>
+  {% empty %}
+    <div style="grid-column:1/-1; text-align:center; padding:60px 20px;" class="card">
+      <div style="font-size:2.5rem; margin-bottom:10px;">🤝</div>
+      <h3>No travel buddies matched yet</h3>
+      <p class="muted">As more travellers sign up and add preferences, matches will appear here automatically.</p>
+      <a href="{% url 'profile' %}" class="btn small">Update Your Travel Preferences</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

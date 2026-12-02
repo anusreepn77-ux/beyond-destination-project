@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}Travel Guide Portal · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+  <div>
+    <h2>🧭 Travel Guide Portal</h2>
+    <p>Manage your assigned trips, coordinate schedules, and message your travellers directly.</p>
+  </div>
+  {% if guide %}
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="tag" style="background:#dcfce7; color:#15803d; font-weight:600; padding:6px 12px; border-radius:20px;">
+        ● Status: {% if guide.is_available %}Available for Trips{% else %}Currently Busy{% endif %}
+      </span>
+    </div>
+  {% endif %}
+</div>
+
+{% if guide %}
+  <!-- Guide Profile Header Bar -->
+  <div class="card" style="padding:22px; border-radius:12px; margin-bottom:24px; background:#ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <img src="{{ guide.photo_url }}" alt="{{ guide.name }}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;">
+      <div>
+        <h3 style="margin:0 0 2px 0; font-size:1.25rem; color:#0f172a;">{{ guide.name }}</h3>
+        <span class="small muted">
+          Primary: <strong>{{ guide.primary_destination.name|default:"All Kerala" }}</strong> · Languages: <strong>{{ guide.languages }}</strong> · Rating: <strong>★ {{ guide.rating }}</strong>
+        </span>
+      </div>
+    </div>
+    <div>
+      <span class="small muted" style="display:block; text-align:right;">Assigned Active Trips</span>
+      <strong style="font-size:1.4rem; color:#0f766e; display:block; text-align:right;">{{ assigned_bookings.count }}</strong>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Assigned Bookings / Trips Table -->
+<div class="card" style="padding:24px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.04); background:#ffffff;">
+  <h3 style="margin:0 0 16px 0; font-size:1.15rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+    <span>Your Assigned Travel Bookings</span>
+  </h3>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Traveller</th>
+          <th>Destination & Plan</th>
+          <th style="white-space:nowrap;">Dates</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Direct Chat</th>
+          <th>Slip</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in assigned_bookings %}
+          <tr>
+            <td><strong>#{{ b.pk }}</strong></td>
+            <td>
+              <strong style="color:#0f172a;">{{ b.user.username }}</strong>
+              <div class="small muted">{{ b.user.email }}</div>
+            </td>
+            <td>
+              <strong>{{ b.destination.name }}</strong>
+              <div class="small muted">
+                {{ b.travellers }} pax{% if b.package %} · {{ b.package.title }}{% endif %}
+              </div>
+            </td>
+            <td style="white-space:nowrap; font-weight:500;">
+              {{ b.start_date }} to {{ b.end_date }}
+              <div class="small muted">({{ b.days }} day{{ b.days|pluralize }})</div>
+            </td>
+            <td>
+              {% if b.payment_status == 'paid' %}
+                <span class="tag" style="background:#dcfce7; color:#15803d; font-size:0.8rem; font-weight:600;">
+                  Paid ({{ b.total_cost|inr }})
+                </span>
+              {% else %}
+                <span class="tag" style="background:#fef3c7; color:#b45309; font-size:0.8rem; font-weight:600;">
+                  Unpaid
+                </span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="status {{ b.status }}">{{ b.get_status_display }}</span>
+            </td>
+            <td>
+              <a href="{% url 'booking_chat' b.pk %}" class="btn small" style="background:#0284c7; color:#fff; display:inline-flex; align-items:center; gap:6px;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Chat
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'booking_slip' b.pk %}" class="btn ghost small" title="View official charge slip" style="border:1px solid #cbd5e1;">
+                Slip
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="muted" style="text-align:center; padding:36px;">
+              No bookings are currently assigned to you. When an administrator assigns a trip, it will appear here.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

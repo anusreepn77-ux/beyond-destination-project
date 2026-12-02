@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}My Bookings · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+  <div>
+    <h2>My Bookings & Trips</h2>
+    <p>View your travel requests, complete dummy payment, print charge slips, and chat with assigned guides.</p>
+  </div>
+  <a href="{% url 'book' %}" class="btn">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Book Another Trip
+  </a>
+</div>
+
+{% for b in bookings %}
+  <div class="card booking-entry-card" style="margin-bottom:20px; border:1px solid #e2e8f0; border-radius:12px; padding:22px; background:#ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:16px; border-bottom:1px solid #f1f5f9; padding-bottom:14px;">
+      <div>
+        <span class="small muted" style="text-transform:uppercase; font-weight:600; letter-spacing:0.5px;">Booking #{{ b.pk }} · Requested on {{ b.created_at|date:"M d, Y" }}</span>
+        <h3 style="margin:4px 0 2px 0; font-size:1.35rem; color:#0f172a;">{{ b.destination.name }}</h3>
+        <span class="small muted">{{ b.destination.district }}, {{ b.destination.state }}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <!-- Payment Badge -->
+        {% if b.payment_status == 'paid' %}
+          <span class="tag" style="background:#dcfce7; color:#15803d; font-weight:600; padding:6px 12px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Paid (Verified)
+          </span>
+        {% else %}
+          <span class="tag" style="background:#fef3c7; color:#b45309; font-weight:600; padding:6px 12px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            Pending Payment
+          </span>
+        {% endif %}
+
+        <!-- Approval Status Badge -->
+        <span class="status {{ b.status }}" style="font-weight:600; padding:6px 14px; border-radius:20px;">
+          {{ b.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Booking Details Grid -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:18px; font-size:0.92rem;">
+      <div>
+        <span class="muted small" style="display:block;">Travel Dates</span>
+        <strong style="color:#1e293b;">{{ b.start_date }} to {{ b.end_date }}</strong>
+        <span class="small muted" style="display:block;">({{ b.days }} day{{ b.days|pluralize }})</span>
+      </div>
+      <div>
+        <span class="muted small" style="display:block;">Travellers</span>
+        <strong style="color:#1e293b;">{{ b.travellers }} Person{{ b.travellers|pluralize }}</strong>
+      </div>
+      <div>
+        <span class="muted small" style="display:block;">Package / Stay</span>
+        <span style="color:#1e293b; font-weight:500;">
+          {% if b.package %}{{ b.package.title }}{% else %}Custom Plan{% endif %}
+          {% if b.hotel %}<br><span class="small muted">Hotel: {{ b.hotel.name }}</span>{% endif %}
+        </span>
+      </div>
+      <div>
+        <span class="muted small" style="display:block;">Total Estimated Cost</span>
+        <strong style="color:#0f766e; font-size:1.1rem;">{{ b.total_cost|inr }}</strong>
+      </div>
+    </div>
+
+    <!-- Travel Guide Section -->
+    <div style="background:#f8fafc; border-radius:8px; padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:40px; height:40px; border-radius:50%; background:#e0f2fe; color:#0369a1; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+          🧭
+        </div>
+        <div>
+          <span class="small muted" style="display:block; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.5px;">Assigned Travel Guide</span>
+          {% if b.assigned_guide %}
+            <strong style="color:#0f172a;">{{ b.assigned_guide.name }}</strong>
+            <span class="small muted">· Speaks {{ b.assigned_guide.languages }} · ★ {{ b.assigned_guide.rating }}</span>
+          {% else %}
+            <span class="small" style="color:#64748b;">Awaiting Admin Assignment (Guide is assigned upon booking confirmation)</span>
+          {% endif %}
+        </div>
+      </div>
+      {% if b.assigned_guide %}
+        <a href="{% url 'booking_chat' b.pk %}" class="btn small" style="background:#0284c7; color:#fff; display:inline-flex; align-items:center; gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          Chat with Guide
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Action Toolbar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-top:1px solid #f1f5f9; padding-top:14px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <!-- Payment Action -->
+        {% if b.payment_status != 'paid' and b.status != 'cancelled' %}
+          <a href="{% url 'booking_pay' b.pk %}" class="btn" style="background:#10b981; color:#fff; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+            Pay {{ b.total_cost|inr }} (Dummy Transaction)
+          </a>
+        {% endif %}
+
+        <!-- Charge Slip Action -->
+        {% if b.payment_status == 'paid' %}
+          <a href="{% url 'booking_slip' b.pk %}" class="btn ghost small" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #cbd5e1;">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            View & Print Charge Slip
+          </a>
+        {% endif %}
+
+        {% if b.assigned_guide %}
+          <a href="{% url 'booking_chat' b.pk %}" class="btn ghost small" style="display:inline-flex; align-items:center; gap:6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            Messages
+          </a>
+        {% endif %}
+      </div>
+
+      <div>
+        {% if b.status != 'cancelled' %}
+          <form method="post" action="{% url 'cancel_booking' b.pk %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+            {% csrf_token %}
+            <button class="btn danger small" type="submit" style="opacity:0.85;">Cancel Booking</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="card" style="text-align:center; padding:48px 24px;">
+    <div style="font-size:3rem; margin-bottom:12px;">🏖️</div>
+    <h3>No bookings yet</h3>
+    <p class="muted" style="max-width:400px; margin:0 auto 18px auto;">You haven't requested any trips yet. Explore our curated Kerala destinations and customize your itinerary!</p>
+    <a href="{% url 'book' %}" class="btn">Book Your First Trip</a>
+  </div>
+{% endfor %}
+{% endblock %}

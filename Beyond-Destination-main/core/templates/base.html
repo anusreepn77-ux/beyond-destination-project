@@ -1,0 +1,520 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Beyond Destination AI – Travel Agency{% endblock %}</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'img/logo.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.9">
+</head>
+<body>
+  <!-- Clean Horizontal Navbar -->
+  <header class="main-navbar">
+    <div class="navbar-wrap">
+      <!-- Left: Official Logo -->
+      <a class="nav-brand" href="{% url 'home' %}">
+        <img src="{% static 'img/nav_logo.png' %}" alt="Beyond Destination Travel Agency" class="nav-brand-img">
+      </a>
+
+      <!-- Mobile Hamburger Toggle Button -->
+      <button class="nav-mobile-toggle" id="navToggleBtn" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg class="hamburger-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="close-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Right Navigation Links -->
+      <nav class="nav-links-row" id="navLinksRow" aria-label="Main Navigation">
+        <!-- 1. Home -->
+        <a class="nav-item {% if request.resolver_match.url_name == 'home' %}active-pill{% endif %}" href="{% url 'home' %}">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Home</span>
+        </a>
+
+        <!-- 2. Destinations -->
+        <a class="nav-item {% if request.resolver_match.url_name in 'destinations,destination_detail' and not 'manage' in request.path %}active-pill{% endif %}" href="{% url 'destinations' %}">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Destinations</span>
+        </a>
+
+        <!-- 3. Packages -->
+        <a class="nav-item {% if request.resolver_match.url_name == 'packages' and not 'manage' in request.path %}active-pill{% endif %}" href="{% url 'packages' %}">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>Packages</span>
+        </a>
+
+        <!-- Guides -->
+        <a class="nav-item {% if request.resolver_match.url_name == 'guides_list' %}active-pill{% endif %}" href="{% url 'guides_list' %}" title="Certified Local Travel Guides">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>Guides</span>
+        </a>
+
+        <!-- 4. Wishlist with Small Red Notification Badge -->
+        <a class="nav-item nav-wishlist-item {% if request.resolver_match.url_name == 'wishlist' %}active-pill{% endif %}" href="{% url 'wishlist' %}" title="View Wishlist">
+          <span class="nav-wishlist-icon-wrap">
+            <svg viewBox="0 0 24 24" class="nav-icon nav-heart-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span class="nav-wishlist-badge" id="navWishlistBadge">0</span>
+          </span>
+          <span>Wishlist</span>
+        </a>
+
+        <!-- 5. Smart Tools with Vibrant Blue Gradient Background -->
+        <a class="nav-item nav-item-smart-tools {% if 'tools' in request.resolver_match.url_name or 'tools' in request.path %}active-pill{% endif %}" href="{% url 'tools' %}" title="Smart Travel Tools">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+          <span>Smart Tools</span>
+        </a>
+
+        <!-- 6. Bookings & 7. AI Planner / Admin Dashboard -->
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a class="nav-item {% if request.resolver_match.url_name == 'admin_bookings' %}active-pill{% endif %}" href="{% url 'admin_bookings' %}">
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Bookings</span>
+            </a>
+
+            <a class="nav-item {% if 'manage' in request.path and request.resolver_match.url_name != 'admin_bookings' %}active-pill{% endif %}" href="{% url 'admin_dashboard' %}">
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Admin Dashboard</span>
+            </a>
+          {% else %}
+            <a class="nav-item {% if request.resolver_match.url_name == 'my_bookings' %}active-pill{% endif %}" href="{% url 'my_bookings' %}">
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Bookings</span>
+            </a>
+            <a class="nav-item {% if request.resolver_match.url_name == 'planner' %}active-pill{% endif %}" href="{% url 'planner' %}">
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>AI Planner</span>
+            </a>
+            <a class="nav-item nav-messages-item {% if request.resolver_match.url_name in 'messages_inbox,booking_chat,buddy_chat' %}active-pill{% endif %}" href="{% url 'messages_inbox' %}" title="Chat Messages">
+              <span class="nav-msg-icon-wrap">
+                <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span class="nav-msg-badge" id="navMessagesBadge" {% if not unread_message_count %}style="display:none;"{% endif %}>{{ unread_message_count|default:0 }}</span>
+              </span>
+              <span>Messages</span>
+            </a>
+            {% if user.guide_profile %}
+              <a class="nav-item {% if request.resolver_match.url_name == 'guide_dashboard' %}active-pill{% endif %}" href="{% url 'guide_dashboard' %}" title="Guide Portal">
+                <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+                <span>Guide Portal</span>
+              </a>
+            {% endif %}
+          {% endif %}
+
+          <!-- Subtle Vertical Divider before Logout -->
+          <div class="nav-divider" aria-hidden="true"></div>
+
+          <!-- 8. Logout -->
+          <form method="post" action="{% url 'logout' %}" class="nav-logout-form">
+            {% csrf_token %}
+            <button class="nav-item nav-logout-btn" type="submit" title="Log out ({{ user.username }})">
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span class="nav-logout-text">Logout<span class="nav-logout-user"> ({{ user.username|truncatechars:8 }})</span></span>
+            </button>
+          </form>
+        {% else %}
+          <!-- Subtle Vertical Divider before Login / Signup -->
+          <div class="nav-divider" aria-hidden="true"></div>
+
+          <a class="nav-item nav-login-btn" href="{% url 'login' %}">
+            <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Log in</span>
+          </a>
+
+          <a class="nav-item btn-nav-signup {% if request.resolver_match.url_name == 'register' %}active-pill{% endif %}" href="{% url 'register' %}">
+            <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <span>Sign up</span>
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Block -->
+  {% block hero %}{% endblock %}
+
+  <!-- Main Content Area -->
+  <main class="main-body-content">
+    <div class="wrap {% if 'manage' in request.path %}admin-wrap{% endif %}">
+      {% for m in messages %}
+        <div class="msg {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Professional Footer in Dark Navy -->
+  <footer class="main-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <!-- Col 1: About & Logo -->
+        <div class="footer-col footer-col-about">
+          <div class="footer-brand">
+            <img src="{% static 'img/logo.jpg' %}" alt="Logo" class="footer-logo-img">
+            <span class="footer-brand-name">Beyond Destination <span>AI</span></span>
+          </div>
+          <p class="footer-desc">
+            Your smart, AI-powered travel agency for exploring Kerala. Plan customized day-by-day itineraries, discover top-rated destinations, and book unforgettable vacations.
+          </p>
+          <div class="footer-social-links">
+            <a href="#" aria-label="Facebook" class="social-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+            </a>
+            <a href="#" aria-label="Instagram" class="social-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </a>
+            <a href="#" aria-label="Twitter" class="social-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg>
+            </a>
+            <a href="#" aria-label="YouTube" class="social-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Col 2: Quick Links -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Quick Links</h4>
+          <ul class="footer-links-list">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'destinations' %}">Destinations</a></li>
+            <li><a href="{% url 'packages' %}">Tour Packages</a></li>
+            <li><a href="{% url 'wishlist' %}">My Wishlist</a></li>
+            <li><a href="{% url 'planner' %}">AI Trip Planner</a></li>
+            <li><a href="{% url 'tools' %}">Smart Travel Tools</a></li>
+            {% if user.is_staff %}
+              <li><a href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Col 3: Popular Destinations -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Popular in Kerala</h4>
+          <ul class="footer-links-list">
+            <li><a href="{% url 'destinations' %}?q=Athirappilly">Athirappilly Waterfalls</a></li>
+            <li><a href="{% url 'destinations' %}?q=Munnar">Munnar Tea Gardens</a></li>
+            <li><a href="{% url 'destinations' %}?q=Alappuzha">Alappuzha Backwaters</a></li>
+            <li><a href="{% url 'destinations' %}?q=Kovalam">Kovalam Beach</a></li>
+            <li><a href="{% url 'destinations' %}">All Kerala Destinations</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Contact -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Contact & Support</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>Beyond Destination Agency, MG Road, Kochi, Kerala</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>+91 98765 43210</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <span>contact@beyonddestination.ai</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Mon – Sat: 9:00 AM – 7:00 PM</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© 2026 Beyond Destination Travel Agency · All Rights Reserved.</span>
+        <span>Explore more. Plan smarter. Travel better.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Wishlist Notification Toast -->
+  <div id="wishlistToast" class="wishlist-toast">Saved to your wishlist!</div>
+
+  <!-- Global Wishlist Manager -->
+  <script>
+    window.WishlistManager = {
+      KEY: 'user_wishlist',
+
+      getWishlist: function() {
+        try {
+          const raw = localStorage.getItem(this.KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return Array.from(new Set(parsed.map(String).filter(Boolean)));
+        } catch (err) {
+          console.error('Error reading wishlist from localStorage:', err);
+          return [];
+        }
+      },
+
+      setWishlist: function(items) {
+        try {
+          const clean = Array.from(new Set(items.map(String).filter(Boolean)));
+          localStorage.setItem(this.KEY, JSON.stringify(clean));
+          this.updateBadge(clean.length);
+          this.syncButtons(clean);
+          window.dispatchEvent(new CustomEvent('wishlistChanged', { detail: { items: clean } }));
+        } catch (err) {
+          console.error('Error saving wishlist to localStorage:', err);
+        }
+      },
+
+      has: function(destId) {
+        const list = this.getWishlist();
+        return list.includes(String(destId));
+      },
+
+      toggle: function(destId) {
+        const id = String(destId);
+        let list = this.getWishlist();
+        const exists = list.includes(id);
+        if (exists) {
+          list = list.filter(item => item !== id);
+          this.showToast('Removed from wishlist');
+        } else {
+          list.push(id);
+          this.showToast('Saved to your wishlist!');
+        }
+        this.setWishlist(list);
+        return !exists;
+      },
+
+      remove: function(destId) {
+        const id = String(destId);
+        let list = this.getWishlist();
+        if (list.includes(id)) {
+          list = list.filter(item => item !== id);
+          this.setWishlist(list);
+          this.showToast('Removed from wishlist');
+        }
+      },
+
+      updateBadge: function(count) {
+        if (typeof count === 'undefined') {
+          count = this.getWishlist().length;
+        }
+        const badge = document.getElementById('navWishlistBadge');
+        if (badge) {
+          badge.textContent = count;
+          badge.classList.remove('pop');
+          void badge.offsetWidth;
+          badge.classList.add('pop');
+          setTimeout(() => badge.classList.remove('pop'), 250);
+        }
+      },
+
+      syncButtons: function(list) {
+        if (!list) list = this.getWishlist();
+        document.querySelectorAll('.btn-wishlist-heart').forEach(btn => {
+          const id = btn.getAttribute('data-dest-id') || (btn.closest('.modern-dest-card') ? btn.closest('.modern-dest-card').dataset.id : null);
+          if (id) {
+            if (list.includes(String(id))) {
+              btn.classList.add('active');
+              btn.setAttribute('title', 'Remove from wishlist');
+              btn.setAttribute('aria-label', 'Remove from wishlist');
+            } else {
+              btn.classList.remove('active');
+              btn.setAttribute('title', 'Save to wishlist');
+              btn.setAttribute('aria-label', 'Save to wishlist');
+            }
+          }
+        });
+        document.querySelectorAll('.btn-detail-wishlist').forEach(btn => {
+          const id = btn.getAttribute('data-dest-id');
+          if (id) {
+            const label = btn.querySelector('.btn-detail-wishlist-label');
+            if (list.includes(String(id))) {
+              btn.classList.add('active');
+              if (label) label.textContent = 'Saved in Wishlist';
+            } else {
+              btn.classList.remove('active');
+              if (label) label.textContent = 'Save to Wishlist';
+            }
+          }
+        });
+      },
+
+      showToast: function(msg) {
+        const toast = document.getElementById('wishlistToast');
+        if (toast) {
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(this._toastTimeout);
+          this._toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+          }, 2200);
+        }
+      },
+
+      init: function() {
+        this.updateBadge();
+        this.syncButtons();
+      }
+    };
+
+    window.toggleWishlist = function(arg1, arg2) {
+      let e = null;
+      let destId = null;
+      if (arg1 && typeof arg1.preventDefault === 'function') {
+        e = arg1;
+        destId = arg2;
+      } else if (typeof arg2 !== 'undefined') {
+        destId = arg2;
+      } else {
+        destId = arg1;
+      }
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (window.event) {
+        window.event.preventDefault();
+        window.event.stopPropagation();
+      }
+      if (window.WishlistManager && destId) {
+        window.WishlistManager.toggle(destId);
+      }
+    };
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'user_wishlist' && window.WishlistManager) {
+        window.WishlistManager.updateBadge();
+        window.WishlistManager.syncButtons();
+        window.dispatchEvent(new CustomEvent('wishlistChanged', { detail: { items: window.WishlistManager.getWishlist() } }));
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.WishlistManager) {
+        window.WishlistManager.init();
+      }
+
+      // Mobile Navbar Menu Toggle
+      const toggleBtn = document.getElementById('navToggleBtn');
+      const navRow = document.getElementById('navLinksRow');
+      if (toggleBtn && navRow) {
+        toggleBtn.addEventListener('click', function() {
+          const isOpen = navRow.classList.toggle('nav-mobile-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen);
+          const ham = toggleBtn.querySelector('.hamburger-icon');
+          const close = toggleBtn.querySelector('.close-icon');
+          if (ham && close) {
+            ham.style.display = isOpen ? 'none' : 'block';
+            close.style.display = isOpen ? 'block' : 'none';
+          }
+        });
+      }
+    });
+  </script>
+  {% if user.is_authenticated and not user.is_staff %}
+  <script>
+    (function() {
+      const badge = document.getElementById('navMessagesBadge');
+      if (!badge) return;
+      let lastCount = parseInt(badge.textContent || '0', 10) || 0;
+
+      function applyCount(count) {
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : String(count);
+          badge.style.display = 'flex';
+          if (count > lastCount) {
+            badge.classList.remove('pop');
+            void badge.offsetWidth;
+            badge.classList.add('pop');
+            setTimeout(() => badge.classList.remove('pop'), 250);
+          }
+        } else {
+          badge.textContent = '0';
+          badge.style.display = 'none';
+        }
+        lastCount = count;
+      }
+
+      window.refreshMessageBadge = function() {
+        fetch("{% url 'unread_messages_api' %}", {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          cache: 'no-store'
+        })
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data && typeof data.count === 'number') {
+              applyCount(data.count);
+            }
+          })
+          .catch(() => {});
+      };
+
+      setInterval(window.refreshMessageBadge, 5000);
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) window.refreshMessageBadge();
+      });
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}Certified Local Travel Guides in Kerala · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+  <div>
+    <h2>Certified Local Travel Guides</h2>
+    <p>Connect with experienced Kerala guides who know local hidden gems, culture, history, and secret trails.</p>
+  </div>
+  {% if user.is_authenticated and user.guide_profile %}
+    <a href="{% url 'guide_dashboard' %}" class="btn ghost small" style="border:1px solid #0284c7; color:#0284c7;">
+      🧭 My Guide Portal
+    </a>
+  {% endif %}
+</div>
+
+<!-- Destination Filter Pill Row -->
+<div style="margin-bottom:28px; display:flex; align-items:center; gap:8px; overflow-x:auto; padding-bottom:8px;">
+  <a href="{% url 'guides_list' %}" class="tag {% if not selected_dest %}gold{% endif %}" style="padding:8px 16px; font-weight:600; text-decoration:none;">
+    All Kerala Destinations
+  </a>
+  {% for d in destinations %}
+    <a href="?dest={{ d.pk }}" class="tag {% if selected_dest == d.pk %}gold{% endif %}" style="padding:8px 16px; font-weight:600; text-decoration:none;">
+      {{ d.name }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Guides Grid -->
+<div class="grid g3">
+  {% for g in guides %}
+    <div class="card" style="padding:24px; border-radius:14px; border:1px solid #e2e8f0; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+          <img src="{{ g.photo_url }}" alt="{{ g.name }}" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:1.15rem; color:#0f172a;">{{ g.name }}</h3>
+            <span class="small muted" style="display:block;">
+              📍 {{ g.primary_destination.name|default:"Kerala State" }}
+            </span>
+            <div style="color:#eab308; font-size:0.85rem; font-weight:600; margin-top:2px;">
+              ★ {{ g.rating }} <span class="small muted" style="color:#64748b;">({{ g.experience_years }}+ yrs exp)</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="small muted" style="line-height:1.5; margin-bottom:14px;">
+          {{ g.bio|default:"Certified local travel expert dedicated to delivering authentic Kerala sightseeing, heritage walks, and backwater journeys." }}
+        </p>
+
+        <div style="margin-bottom:14px; font-size:0.85rem;">
+          <strong style="color:#475569; display:block; margin-bottom:4px; font-size:0.75rem; text-transform:uppercase;">Languages Spoken:</strong>
+          <span style="color:#1e293b;">{{ g.languages }}</span>
+        </div>
+
+        {% if g.destinations.exists %}
+          <div style="margin-bottom:16px; font-size:0.85rem;">
+            <strong style="color:#475569; display:block; margin-bottom:4px; font-size:0.75rem; text-transform:uppercase;">Covered Regions:</strong>
+            <span class="small muted">
+              {% for cd in g.destinations.all %}{{ cd.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="border-top:1px solid #f1f5f9; padding-top:14px; display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <div>
+          <span class="small muted" style="display:block; font-size:0.75rem;">Daily Guide Tariff</span>
+          <strong style="color:#0f766e; font-size:1.05rem;">{{ g.daily_fee|inr }}</strong><span class="small muted">/day</span>
+        </div>
+        <div>
+          {% if g.is_available %}
+            <span class="tag" style="background:#dcfce7; color:#15803d; font-size:0.8rem; font-weight:600; padding:4px 10px; border-radius:12px;">
+              ● Available
+            </span>
+          {% else %}
+            <span class="tag" style="background:#f1f5f9; color:#94a3b8; font-size:0.8rem; font-weight:600; padding:4px 10px; border-radius:12px;">
+              Assigned
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div style="grid-column:1/-1; text-align:center; padding:60px 20px;" class="card">
+      <div style="font-size:2.5rem; margin-bottom:10px;">🧭</div>
+      <h3>No travel guides found for this selection</h3>
+      <p class="muted">Check all Kerala destinations or check back soon as more local guides register.</p>
+      <a href="{% url 'guides_list' %}" class="btn small">View All Guides</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

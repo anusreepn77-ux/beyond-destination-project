@@ -1,0 +1,137 @@
+{% extends "manage/base.html" %}{% load tm_extras %}
+{% block admin %}
+<div class="page-head"
+  style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+  <div>
+    <h2>Manage Bookings</h2>
+    <p>Review traveller requests, verify dummy payments before confirming, and assign certified local travel guides.</p>
+  </div>
+</div>
+
+<p class="row" style="margin-bottom:16px;">
+  <a class="tag {% if not status %}gold{% endif %}" href="{% url 'admin_bookings' %}">All</a>
+  {% for v, l in statuses %}
+  <a class="tag {% if status == v %}gold{% endif %}" href="?status={{ v }}">{{ l }}</a>
+  {% endfor %}
+</p>
+
+<div class="tablewrap" style="overflow-x:auto; max-width:100%;">
+  <table style="width:100%; border-collapse:collapse; table-layout:auto;">
+    <thead>
+      <tr>
+        <th style="width:40px; text-align:center;">#</th>
+        <th>Customer</th>
+        <th>Trip & Dates</th>
+        <th>Cost</th>
+        <th>Payment & Slip</th>
+        <th>Assigned Guide</th>
+        <th>Approval Status</th>
+        <th style="width:55px; text-align:center;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td style="text-align:center;"><strong>#{{ b.pk }}</strong></td>
+        <td>
+          <strong style="color:#0f172a; font-size:0.92rem;">{{ b.user.username }}</strong>
+          <div class="small muted" style="font-size:0.75rem; max-width:130px; overflow:hidden; text-overflow:ellipsis;">
+            {{ b.user.email }}</div>
+        </td>
+        <td>
+          <b>{{ b.destination }}</b> <span class="small muted" style="font-size:0.74rem;">({{ b.travellers }}p)</span>
+          <div class="small muted" style="font-size:0.74rem; white-space:nowrap;">
+            {{ b.start_date|date:"M d" }} - {{ b.end_date|date:"M d, Y" }} ({{ b.days }}d)
+          </div>
+        </td>
+        <td style="white-space:nowrap; font-weight:700; color:#0f766e; font-size:0.92rem;">
+          {{ b.total_cost|inr }}
+        </td>
+        <td style="white-space:nowrap;">
+          {% if b.payment_status == 'paid' %}
+          <span class="tag"
+            style="background:#dcfce7; color:#15803d; font-weight:700; font-size:0.74rem; padding:2px 7px; border-radius:10px; display:inline-block;">
+            ✓ Paid
+          </span>
+          <a href="{% url 'booking_slip' b.pk %}" target="_blank" class="small"
+            style="color:#0284c7; margin-left:4px; font-weight:600; font-size:0.75rem;">
+            Slip ↗
+          </a>
+          {% else %}
+          <span class="tag"
+            style="background:#fef3c7; color:#b45309; font-weight:700; font-size:0.74rem; padding:2px 7px; border-radius:10px; display:inline-block;">
+            ⚠️ Unpaid
+          </span>
+          {% endif %}
+        </td>
+
+        <!-- Guide Column -->
+        <td style="max-width:180px;">
+          {% if b.assigned_guide %}
+          <div style="margin-bottom:3px;">
+            <strong
+              style="color:#0284c7; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">🧭
+              {{ b.assigned_guide.name }}</strong>
+          </div>
+          {% else %}
+          <div class="small muted" style="font-size:0.74rem; margin-bottom:3px;">Not assigned</div>
+          {% endif %}
+
+          <form method="post" style="display:flex; gap:3px; align-items:center; margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ b.pk }}">
+            <input type="hidden" name="action" value="assign_guide">
+            <select name="guide_id"
+              style="font-size:0.75rem; padding:2px 5px; border-radius:5px; width:110px; height:26px;">
+              <option value="">-- Guide --</option>
+              {% for g in available_guides %}
+              <option value="{{ g.pk }}" {% if b.assigned_guide_id == g.pk %}selected{% endif %}>
+                {{ g.name }}
+              </option>
+              {% endfor %}
+            </select>
+            <button class="btn small" type="submit"
+              style="padding:2px 7px; font-size:0.72rem; height:26px;">Set</button>
+          </form>
+        </td>
+
+        <!-- Status & Approval Column -->
+        <td style="white-space:nowrap;">
+          <form method="post" style="display:flex; gap:3px; align-items:center; margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ b.pk }}">
+            <select name="status" aria-label="Status for booking {{ b.pk }}"
+              style="font-size:0.78rem; padding:2px 6px; border-radius:5px; width:100px; height:26px;">
+              {% for v, l in statuses %}
+              <option value="{{ v }}" {% if b.status == v %}selected{% endif %}>{{ l }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn small" type="submit"
+              style="padding:2px 7px; font-size:0.74rem; height:26px;">Save</button>
+          </form>
+          {% if b.status != 'confirmed' and b.payment_status != 'paid' %}
+          <span class="small" style="color:#d97706; display:block; margin-top:2px; font-size:0.68rem;">
+            * Req. payment
+          </span>
+          {% endif %}
+        </td>
+
+        <td style="width:55px; text-align:center;">
+          <form method="post" onsubmit="return confirm('Delete booking #{{ b.pk }}?');" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ b.pk }}">
+            <input type="hidden" name="action" value="delete">
+            <button class="btn danger small" type="submit"
+              style="padding:2px 8px; font-size:0.74rem; height:26px;">Del</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="muted" style="text-align:center; padding:32px;">No bookings found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

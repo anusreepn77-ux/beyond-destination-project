@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+{% block content %}
+<div class="page-head">
+  <h2>🗣️ Local Language Translator</h2>
+  <p>Type any phrase in <b>Manglish</b>, <b>English</b>, or other languages to translate into the local language.</p>
+</div>
+
+<!-- Active AI / Smart Translator Box -->
+<div class="card mb" style="box-shadow:var(--shadow-md); border-color:#cbd5e1;">
+  <form id="translateForm" method="get" onsubmit="handleTranslate(event)">
+    <div class="row sp" style="flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:10px;">
+      <label for="inputText" style="font-weight:700; font-size:1.02rem; margin:0;">
+        💬 Enter Word or Phrase (Manglish / English / Any language):
+      </label>
+      <div class="row" style="gap:8px; align-items:center;">
+        <span class="small muted">Target language:</span>
+        <select id="targetLang" name="target_lang" style="padding:6px 12px; font-weight:600; min-width:130px;">
+          <option value="Malayalam" {% if target_lang == 'Malayalam' or not target_lang %}selected{% endif %}>Malayalam (Kerala)</option>
+          <option value="Tamil" {% if target_lang == 'Tamil' %}selected{% endif %}>Tamil</option>
+          <option value="Hindi" {% if target_lang == 'Hindi' %}selected{% endif %}>Hindi</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="position:relative; margin-bottom:12px;">
+      <input
+        type="text"
+        id="inputText"
+        name="text"
+        value="{{ input_text }}"
+        placeholder="e.g. evideya bus stand, vellam tharu, ethra roopa aakum, where is the hotel?..."
+        style="width:100%; font-size:1.08rem; padding:12px 16px; border-radius:10px; border:1.5px solid #94a3b8;"
+        required
+        autocomplete="off"
+      >
+    </div>
+
+    <!-- Quick Example Chips -->
+    <div class="row mb" style="flex-wrap:wrap; gap:8px; align-items:center;">
+      <span class="small muted">Quick examples:</span>
+      <button type="button" class="tag" onclick="quickFill('evideya bus stand')">📍 evideya bus stand</button>
+      <button type="button" class="tag" onclick="quickFill('kurachu vellam tharoo')">💧 vellam tharu</button>
+      <button type="button" class="tag" onclick="quickFill('ithinu ethrayaanu vila?')">💰 ethra roopa aakum</button>
+      <button type="button" class="tag" onclick="quickFill('nalla hotel evideyaanu?')">🍽️ nalla hotel evide</button>
+      <button type="button" class="tag" onclick="quickFill('adipoli!')">⭐ adipoli</button>
+      <button type="button" class="tag" onclick="quickFill('where is the restroom?')">🚻 where is the restroom?</button>
+      <button type="button" class="tag" onclick="quickFill('dayavaayi sahayikkane')">🆘 sahayikkane</button>
+    </div>
+
+    <div class="row" style="gap:10px; align-items:center;">
+      <button class="btn" type="submit" id="btnTranslate">
+        <span>⚡ Translate to Local Language</span>
+      </button>
+      <button class="btn ghost small" type="button" onclick="clearInput()">Clear</button>
+      <span id="transSpinner" style="display:none;" class="small muted">Translating...</span>
+    </div>
+  </form>
+
+  <!-- Live Result Container -->
+  <div id="resultContainer" class="card" style="margin-top:20px; background:#f8fafc; border:1.5px solid #38bdf8; border-radius:14px; {% if not result %}display:none;{% endif %}">
+    <div class="row sp" style="flex-wrap:wrap; gap:10px; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+      <span class="small tag gold" id="resTargetBadge">{{ target_lang|default:'Malayalam' }}</span>
+      <span class="small muted" id="resDetected">{% if result %}{{ result.detected }}{% endif %}</span>
+    </div>
+
+    <!-- Native Script Output -->
+    <div style="margin-bottom:10px;">
+      <span class="small muted" style="text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; font-weight:700;">Local Script:</span>
+      <div id="resScript" style="font-size:1.85rem; font-weight:700; color:#0369a1; line-height:1.3; margin:4px 0;">
+        {% if result %}{{ result.translated }}{% endif %}
+      </div>
+    </div>
+
+    <!-- Pronunciation Guide -->
+    <div style="margin-bottom:10px;">
+      <span class="small muted" style="text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; font-weight:700;">How to Pronounce (Manglish / Phonetic):</span>
+      <div id="resPron" style="font-size:1.15rem; font-weight:600; color:#0f172a; margin:3px 0;">
+        {% if result %}{{ result.pronunciation }}{% endif %}
+      </div>
+    </div>
+
+    <!-- English Meaning -->
+    <div style="margin-bottom:16px;">
+      <span class="small muted" style="text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; font-weight:700;">English Meaning:</span>
+      <div id="resEnglish" style="font-size:1.02rem; color:#475569; margin:2px 0;">
+        {% if result %}{{ result.english }}{% endif %}
+      </div>
+    </div>
+
+    <!-- Action Buttons: Speak & Copy -->
+    <div class="row" style="gap:10px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <button type="button" class="btn small" onclick="speakTranslation()" title="Listen to pronunciation">
+        🔊 Listen / Speak Out Loud
+      </button>
+      <button type="button" class="btn ghost small" onclick="copyTranslation()">
+        📋 Copy Translation
+      </button>
+      <span id="copyFeedback" class="small" style="color:var(--brand); display:none; align-self:center;">Copied!</span>
+    </div>
+  </div>
+</div>
+
+<!-- Essential Travel Phrases Reference Table -->
+<h3 class="mt" style="margin-bottom:8px;">📖 Common Travel Phrases Reference</h3>
+<p class="muted small mb">Browse or search pre-verified greetings, transport, and dining questions.</p>
+
+<div class="field" style="max-width:360px">
+  <label for="f">Filter table phrases</label>
+  <input id="f" placeholder="e.g. bus, water, cost..." oninput="document.querySelectorAll('#t tr.p').forEach(r=>r.hidden=!r.dataset.s.includes(this.value.toLowerCase()))">
+</div>
+
+<div class="tablewrap">
+  <table id="t">
+    <tr>
+      <th>English</th>
+      {% for c, n in langs %}
+      <th>{{ n }}</th>
+      {% endfor %}
+      <th>Action</th>
+    </tr>
+    {% for en, tr in phrases %}
+    <tr class="p" data-s="{{ en|lower }} {{ tr.ml|lower }}">
+      <td><b>{{ en }}</b></td>
+      {% for c, n in langs %}
+      <td lang="{{ c }}" style="font-size:1rem;">{{ tr|get_item:c }}</td>
+      {% endfor %}
+      <td>
+        <button type="button" class="btn ghost small" style="padding:4px 8px; font-size:0.8rem;" onclick="speakPhrase('{{ tr.ml|escapejs }}', 'ml-IN')" title="Listen in Malayalam">
+          🔊 Speak
+        </button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<script>
+function quickFill(phrase) {
+  const input = document.getElementById('inputText');
+  input.value = phrase;
+  input.focus();
+  handleTranslate();
+}
+
+function clearInput() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('resultContainer').style.display = 'none';
+  document.getElementById('inputText').focus();
+}
+
+async function handleTranslate(e) {
+  if (e) e.preventDefault();
+  const text = document.getElementById('inputText').value.trim();
+  const targetLang = document.getElementById('targetLang').value;
+  if (!text) return;
+
+  const spinner = document.getElementById('transSpinner');
+  const btn = document.getElementById('btnTranslate');
+  const resultContainer = document.getElementById('resultContainer');
+
+  spinner.style.display = 'inline';
+  btn.disabled = true;
+
+  try {
+    const url = `?text=${encodeURIComponent(text)}&target_lang=${encodeURIComponent(targetLang)}&format=json`;
+    const res = await fetch(url, { credentials: 'same-origin', headers: { 'x-requested-with': 'XMLHttpRequest' } });
+    const data = await res.json();
+
+    if (data.ok && data.result) {
+      document.getElementById('resTargetBadge').textContent = targetLang;
+      document.getElementById('resDetected').textContent = data.result.detected || (data.result.source === 'gemini' ? 'AI Translated' : 'Smart Offline Translation');
+      document.getElementById('resScript').textContent = data.result.translated;
+      document.getElementById('resPron').textContent = data.result.pronunciation;
+      document.getElementById('resEnglish').textContent = data.result.english;
+      resultContainer.style.display = 'block';
+      resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      // Fallback form submit if json fails
+      document.getElementById('translateForm').submit();
+    }
+  } catch (err) {
+    document.getElementById('translateForm').submit();
+  } finally {
+    spinner.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+function speakTranslation() {
+  const text = document.getElementById('resScript').textContent.trim();
+  const targetLang = document.getElementById('targetLang').value;
+  let langCode = 'ml-IN';
+  if (targetLang === 'Tamil') langCode = 'ta-IN';
+  if (targetLang === 'Hindi') langCode = 'hi-IN';
+  speakPhrase(text, langCode);
+}
+
+function speakPhrase(text, langCode) {
+  if (!('speechSynthesis' in window)) {
+    alert("Speech synthesis is not supported in this browser.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langCode || 'ml-IN';
+  u.rate = 0.88; // Slightly slower for clarity
+  window.speechSynthesis.speak(u);
+}
+
+function copyTranslation() {
+  const scriptText = document.getElementById('resScript').textContent.trim();
+  const pronText = document.getElementById('resPron').textContent.trim();
+  const combined = `${scriptText} (${pronText})`;
+
+  navigator.clipboard.writeText(combined).then(() => {
+    const fb = document.getElementById('copyFeedback');
+    fb.style.display = 'inline';
+    setTimeout(() => { fb.style.display = 'none'; }, 2200);
+  }).catch(() => {
+    prompt("Copy text:", combined);
+  });
+}
+</script>
+{% endblock %}

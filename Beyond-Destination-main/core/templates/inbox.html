@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}Messages & Inbox · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+  <div>
+    <h2>💬 Messages & Conversations</h2>
+    <p>Manage your direct chats with assigned travel guides and matched travel buddies.</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="{% url 'tool_buddies' %}" class="btn ghost small" style="border:1px solid #cbd5e1;">
+      🤝 Find Travel Buddies
+    </a>
+    <a href="{% url 'guides_list' %}" class="btn ghost small" style="border:1px solid #cbd5e1;">
+      🧭 Browse Guides
+    </a>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:10px;" class="inbox-grid">
+  <!-- Left Column: Travel Guide Chats -->
+  <div class="card" style="padding:24px; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.04); background:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+      <h3 style="margin:0; font-size:1.15rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+        <span>🧭 Travel Guide Chats</span>
+      </h3>
+      <span class="tag" style="background:#e0f2fe; color:#0284c7; font-size:0.8rem; font-weight:600;">
+        {{ guide_threads|length }} Active
+      </span>
+    </div>
+
+    {% for t in guide_threads %}
+      <a href="{% url 'booking_chat' t.booking.pk %}" style="display:flex; justify-content:space-between; align-items:center; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:10px; text-decoration:none; color:inherit; transition:background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-weight:700;">
+            🧭
+          </div>
+          <div>
+            <strong style="color:#0f172a; display:block; font-size:0.95rem;">{{ t.other_name }}</strong>
+            <span class="small muted">{{ t.booking.destination.name }} · {{ t.booking.start_date|date:"M d" }}</span>
+            {% if t.last_message %}
+              <p class="small muted" style="margin:4px 0 0 0; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ t.last_message.message }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          {% if t.unread_count > 0 %}
+            <span class="tag" style="background:#ef4444; color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:700;">
+              {{ t.unread_count }} new
+            </span>
+          {% endif %}
+          <span class="small" style="color:#0284c7; font-weight:600; display:block; margin-top:4px;">Open →</span>
+        </div>
+      </a>
+    {% empty %}
+      <div style="text-align:center; padding:40px 16px; color:#94a3b8;">
+        <div style="font-size:2rem; margin-bottom:8px;">🧭</div>
+        <p style="margin:0 0 4px 0; font-weight:600; color:#64748b;">No active guide chats</p>
+        <p class="small muted">When an administrator assigns a guide to your confirmed booking, direct messaging activates here.</p>
+        <a href="{% url 'my_bookings' %}" class="btn ghost small" style="margin-top:10px; border:1px solid #cbd5e1;">View Bookings</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Right Column: Travel Buddy Chats -->
+  <div class="card" style="padding:24px; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.04); background:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+      <h3 style="margin:0; font-size:1.15rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+        <span>🤝 Travel Buddy Chats</span>
+      </h3>
+      <span class="tag" style="background:#fef3c7; color:#b45309; font-size:0.8rem; font-weight:600;">
+        {{ buddy_threads|length }} Direct
+      </span>
+    </div>
+
+    {% for t in buddy_threads %}
+      <a href="{% url 'buddy_chat' t.buddy.username %}" style="display:flex; justify-content:space-between; align-items:center; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:10px; text-decoration:none; color:inherit; transition:background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:#fef3c7; color:#b45309; display:flex; align-items:center; justify-content:center; font-weight:700;">
+            {{ t.buddy.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <strong style="color:#0f172a; display:block; font-size:0.95rem;">{{ t.buddy.username }}</strong>
+            <span class="small muted">{{ t.profile.get_travel_style_display|default:"Traveller" }}</span>
+            {% if t.last_message %}
+              <p class="small muted" style="margin:4px 0 0 0; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ t.last_message.message }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          {% if t.unread_count > 0 %}
+            <span class="tag" style="background:#ef4444; color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:700;">
+              {{ t.unread_count }} new
+            </span>
+          {% endif %}
+          <span class="small" style="color:#0284c7; font-weight:600; display:block; margin-top:4px;">Chat →</span>
+        </div>
+      </a>
+    {% empty %}
+      <div style="text-align:center; padding:40px 16px; color:#94a3b8;">
+        <div style="font-size:2rem; margin-bottom:8px;">🤝</div>
+        <p style="margin:0 0 4px 0; font-weight:600; color:#64748b;">No buddy conversations yet</p>
+        <p class="small muted">Match with fellow travellers heading to Kerala and chat with them safely without exchanging phone numbers.</p>
+        <a href="{% url 'tool_buddies' %}" class="btn small" style="margin-top:10px;">Find Travel Buddies</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

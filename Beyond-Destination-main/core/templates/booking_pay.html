@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load tm_extras %}
+
+{% block title %}Complete Trip Payment · Beyond Destination AI{% endblock %}
+
+{% block content %}
+<div class="booking-page-header">
+  <div class="page-head" style="margin-bottom:0;">
+    <a href="{% url 'my_bookings' %}" class="small muted" style="display:inline-flex; align-items:center; gap:4px; margin-bottom:8px;">
+      ← Back to My Bookings
+    </a>
+    <h2>Complete Payment for Trip #{{ booking.pk }}</h2>
+    <p>Simulate instant payment with dummy transaction. Admin will approve your booking once paid, and assign your travel guide.</p>
+  </div>
+</div>
+
+<div class="booking-layout-container" style="display:grid; grid-template-columns:1fr 380px; gap:28px; align-items:start; margin-top:20px;">
+  <!-- Left Column: Payment Methods Form -->
+  <div class="booking-form-col">
+    <div class="card" style="padding:28px; border-radius:14px; box-shadow:0 4px 14px rgba(0,0,0,0.05); background:#ffffff;">
+      <!-- Simulation Alert -->
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:14px 18px; margin-bottom:24px; display:flex; align-items:flex-start; gap:12px;">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" style="flex-shrink:0; margin-top:2px;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div style="font-size:0.92rem; color:#1e40af; line-height:1.45;">
+          <strong>Simulated Payment Environment:</strong> No actual charges will be deducted. Choose any dummy method below to generate your official transaction charge slip.
+        </div>
+      </div>
+
+      <form method="post" id="dummyPaymentForm">
+        {% csrf_token %}
+
+        <h3 style="margin:0 0 16px 0; font-size:1.15rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+          <span>Select Payment Method</span>
+        </h3>
+
+        <!-- Payment Method Toggle Tabs -->
+        <div class="payment-tabs-row" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:24px;">
+          <label class="pay-method-card active" id="tabLabelUPI" style="border:2px solid #2563eb; background:#f0f7ff; padding:16px 12px; border-radius:10px; cursor:pointer; text-align:center; transition:all 0.2s;">
+            <input type="radio" name="payment_method" value="UPI / QR Code" checked style="display:none;" onchange="switchPayTab('upi')">
+            <div style="font-size:1.5rem; margin-bottom:6px;">📱</div>
+            <strong style="display:block; font-size:0.95rem; color:#0f172a;">UPI / QR Code</strong>
+            <span class="small muted">GPay, PhonePe, Paytm</span>
+          </label>
+
+          <label class="pay-method-card" id="tabLabelCard" style="border:1px solid #e2e8f0; background:#ffffff; padding:16px 12px; border-radius:10px; cursor:pointer; text-align:center; transition:all 0.2s;">
+            <input type="radio" name="payment_method" value="Credit / Debit Card" style="display:none;" onchange="switchPayTab('card')">
+            <div style="font-size:1.5rem; margin-bottom:6px;">💳</div>
+            <strong style="display:block; font-size:0.95rem; color:#0f172a;">Card Payment</strong>
+            <span class="small muted">Visa, RuPay, Master</span>
+          </label>
+
+          <label class="pay-method-card" id="tabLabelNetbanking" style="border:1px solid #e2e8f0; background:#ffffff; padding:16px 12px; border-radius:10px; cursor:pointer; text-align:center; transition:all 0.2s;">
+            <input type="radio" name="payment_method" value="Net Banking" style="display:none;" onchange="switchPayTab('netbanking')">
+            <div style="font-size:1.5rem; margin-bottom:6px;">🏦</div>
+            <strong style="display:block; font-size:0.95rem; color:#0f172a;">Net Banking</strong>
+            <span class="small muted">SBI, HDFC, ICICI</span>
+          </label>
+        </div>
+
+        <!-- Section 1: UPI / QR Details -->
+        <div id="sectionUPI" class="pay-section" style="display:block; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; background:#fcfcfd;">
+          <div style="text-align:center; margin-bottom:18px;">
+            <div style="display:inline-block; padding:12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              <!-- Simulated QR Code SVG -->
+              <svg width="150" height="150" viewBox="0 0 100 100" fill="#1e293b">
+                <rect x="0" y="0" width="30" height="30" rx="3" fill="#1e293b"/>
+                <rect x="5" y="5" width="20" height="20" fill="#fff"/>
+                <rect x="9" y="9" width="12" height="12" fill="#1e293b"/>
+                
+                <rect x="70" y="0" width="30" height="30" rx="3" fill="#1e293b"/>
+                <rect x="75" y="5" width="20" height="20" fill="#fff"/>
+                <rect x="79" y="9" width="12" height="12" fill="#1e293b"/>
+                
+                <rect x="0" y="70" width="30" height="30" rx="3" fill="#1e293b"/>
+                <rect x="5" y="75" width="20" height="20" fill="#fff"/>
+                <rect x="9" y="79" width="12" height="12" fill="#1e293b"/>
+
+                <rect x="36" y="10" width="8" height="8"/>
+                <rect x="48" y="16" width="12" height="8"/>
+                <rect x="40" y="28" width="18" height="6"/>
+                <rect x="14" y="38" width="8" height="18"/>
+                <rect x="36" y="42" width="14" height="14" fill="#2563eb"/>
+                <rect x="56" y="38" width="10" height="20"/>
+                <rect x="74" y="42" width="16" height="8"/>
+                <rect x="42" y="66" width="16" height="10"/>
+                <rect x="68" y="68" width="14" height="16"/>
+                <rect x="86" y="80" width="8" height="12"/>
+              </svg>
+            </div>
+            <p class="small muted" style="margin:8px 0 0 0;">Scan with Google Pay, PhonePe, Paytm, or BHIM</p>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="upi_id" style="font-weight:600; font-size:0.9rem;">Or Enter UPI ID / VPA</label>
+            <input type="text" id="upi_id" name="upi_id" value="{{ user.username }}@okaxis" placeholder="username@okhdfcbank" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px;">
+            <span class="help muted small">Simulated VPA automatically accepted.</span>
+          </div>
+        </div>
+
+        <!-- Section 2: Card Payment Details -->
+        <div id="sectionCard" class="pay-section" style="display:none; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; background:#fcfcfd;">
+          <!-- Simulated Visual Card -->
+          <div style="background:linear-gradient(135deg, #1e3a8a, #3b82f6); color:#fff; border-radius:14px; padding:20px 24px; margin-bottom:20px; box-shadow:0 8px 20px rgba(37,99,235,0.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+              <span style="font-weight:700; letter-spacing:1px; font-size:0.95rem;">BEYOND TRAVEL CARD</span>
+              <span style="font-weight:800; font-size:1.1rem; font-style:italic;">VISA</span>
+            </div>
+            <div style="font-size:1.25rem; font-family:monospace; letter-spacing:2px; margin-bottom:18px;">
+              4532 •••• •••• 8892
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+              <div>
+                <span class="small" style="font-size:0.75rem; opacity:0.8; display:block;">CARD HOLDER</span>
+                <strong style="text-transform:uppercase;">{{ user.username|upper }}</strong>
+              </div>
+              <div>
+                <span class="small" style="font-size:0.75rem; opacity:0.8; display:block;">EXPIRES</span>
+                <strong>12/28</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <label style="font-weight:600; font-size:0.9rem;">Card Number</label>
+            <input type="text" name="card_number" value="4532 8920 1839 8892" placeholder="4532 •••• •••• ••••" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px;">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="field">
+              <label style="font-weight:600; font-size:0.9rem;">Expiry (MM/YY)</label>
+              <input type="text" name="card_expiry" value="12/28" placeholder="MM/YY" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px;">
+            </div>
+            <div class="field">
+              <label style="font-weight:600; font-size:0.9rem;">CVV</label>
+              <input type="password" name="card_cvv" value="842" placeholder="•••" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Net Banking Details -->
+        <div id="sectionNetbanking" class="pay-section" style="display:none; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; background:#fcfcfd;">
+          <label style="font-weight:600; font-size:0.9rem; margin-bottom:12px; display:block;">Select Your Bank</label>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
+            <label style="display:flex; align-items:center; gap:10px; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; cursor:pointer; background:#fff;">
+              <input type="radio" name="bank_name" value="State Bank of India" checked>
+              <span>State Bank of India</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; cursor:pointer; background:#fff;">
+              <input type="radio" name="bank_name" value="HDFC Bank">
+              <span>HDFC Bank</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; cursor:pointer; background:#fff;">
+              <input type="radio" name="bank_name" value="ICICI Bank">
+              <span>ICICI Bank</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; cursor:pointer; background:#fff;">
+              <input type="radio" name="bank_name" value="Federal Bank">
+              <span>Federal Bank</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="paySubmitBtn" class="btn" style="width:100%; padding:16px; font-size:1.1rem; font-weight:700; background:#10b981; color:#fff; border:none; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 4px 12px rgba(16,185,129,0.3);">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Confirm & Pay {{ booking.total_cost|inr }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right Column: Trip Cost Summary -->
+  <div class="booking-calc-col">
+    <div class="booking-calc-card" style="position:sticky; top:90px;">
+      <div class="calc-card-header">
+        <div class="calc-header-icon" style="background:#e0f2fe; color:#0284c7;">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="18" rx="2"></rect>
+            <line x1="2" y1="8" x2="22" y2="8"></line>
+            <line x1="8" y1="21" x2="8" y2="8"></line>
+          </svg>
+        </div>
+        <div>
+          <h3 class="calc-card-title">Order Summary</h3>
+          <p class="calc-card-subtitle">Booking #{{ booking.pk }}</p>
+        </div>
+      </div>
+
+      <!-- Destination preview -->
+      <div class="calc-destination-preview">
+        <div class="calc-dest-img-wrap">
+          <img src="{{ booking.destination.photo_url }}" alt="{{ booking.destination.name }}" class="calc-dest-img">
+        </div>
+        <div class="calc-dest-info">
+          <h4 class="calc-dest-name">{{ booking.destination.name }}</h4>
+          <p class="calc-dest-loc">{{ booking.destination.district }}, {{ booking.destination.state }}</p>
+          {% if booking.package %}
+            <span class="calc-plan-badge">{{ booking.package.title }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="calc-specs-row">
+        <div class="calc-spec-pill">
+          <span>📅 {{ booking.days }} Day{{ booking.days|pluralize }}</span>
+        </div>
+        <div class="calc-spec-pill">
+          <span>👥 {{ booking.travellers }} Pax</span>
+        </div>
+      </div>
+
+      <div class="calc-divider"></div>
+
+      <!-- Itemized Cost Breakdown -->
+      <div class="calc-line-items">
+        <div class="calc-line-item">
+          <div class="calc-item-desc">
+            <span class="calc-item-name">Base Plan Cost</span>
+            <span class="calc-item-formula">
+              {% if booking.package %}Package: {{ booking.package.price|inr }} × {{ booking.travellers }}{% else %}Daily: {{ booking.destination.avg_daily_cost|inr }} × {{ booking.travellers }} pax × {{ booking.days }}d{% endif %}
+            </span>
+          </div>
+          <div class="calc-item-val">{{ base_cost|inr }}</div>
+        </div>
+
+        {% if booking.hotel %}
+          <div class="calc-line-item">
+            <div class="calc-item-desc">
+              <span class="calc-item-name">Hotel Stay</span>
+              <span class="calc-item-formula">{{ booking.hotel.name }}</span>
+            </div>
+            <div class="calc-item-val">{{ hotel_cost|inr }}</div>
+          </div>
+        {% endif %}
+
+        <div class="calc-line-item">
+          <div class="calc-item-desc">
+            <span class="calc-item-name">Platform Fee & Taxes</span>
+            <span class="calc-item-formula">Standard Service Included</span>
+          </div>
+          <div class="calc-free-badge">FREE</div>
+        </div>
+      </div>
+
+      <div class="calc-divider"></div>
+
+      <!-- Grand Total -->
+      <div class="calc-total-row">
+        <div>
+          <span class="calc-total-label">Total Payable</span>
+          <span class="calc-total-sub">Inclusive of taxes</span>
+        </div>
+        <div class="calc-total-price-wrap">
+          <span class="calc-grand-total">{{ booking.total_cost|inr }}</span>
+        </div>
+      </div>
+
+      <div class="calc-guarantee-box" style="margin-top:16px;">
+        <div class="calc-guarantee-item">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Official charge receipt / slip will be generated instantly for printing.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchPayTab(type) {
+    const tabs = ['upi', 'card', 'netbanking'];
+    tabs.forEach(t => {
+      const section = document.getElementById('section' + t.charAt(0).toUpperCase() + t.slice(1));
+      const label = document.getElementById('tabLabel' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (t === type) {
+        if (section) section.style.display = 'block';
+        if (label) {
+          label.style.border = '2px solid #2563eb';
+          label.style.background = '#f0f7ff';
+        }
+      } else {
+        if (section) section.style.display = 'none';
+        if (label) {
+          label.style.border = '1px solid #e2e8f0';
+          label.style.background = '#ffffff';
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
